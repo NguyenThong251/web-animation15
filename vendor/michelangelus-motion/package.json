@@ -1,0 +1,18 @@
+{
+  "name": "michelangelus-motion",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scroll-driven motion style: tokens, Lenis + GSAP ScrollTrigger, sticky parallax, scene scroll map and push transitions",
+  "exports": {
+    ".": "./index.js",
+    "./tokens.css": "./tokens.css",
+    "./lenis.css": "./lenis.css",
+    "./motion/*": "./motion/*",
+    "./shader/*": "./shader/*"
+  },
+  "peerDependencies": {
+    "gsap": "^3.15.0",
+    "lenis": "^1.3.27"
+  }
+}

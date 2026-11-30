@@ -1,6 +1,9 @@
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+
+const VENDOR_STYLE_DIR = resolve(__dirname, "vendor/michelangelus-motion");
+const STYLE_DIR = existsSync(VENDOR_STYLE_DIR) ? VENDOR_STYLE_DIR : resolve(__dirname, "../../styles/michelangelus-motion");
 
 // <!--#include src/partials/x.html--> → file contents (missing file → comment),
 // so each section owns its own markup while index.html stays the single page.
@@ -25,6 +28,10 @@ function htmlIncludes() {
 export default defineConfig({
   base: "./", // relative URLs → works under the GitHub Pages /web-animation15/ subpath with no rewriting
   plugins: [htmlIncludes()],
+  resolve: {
+    alias: { "@michelangelus-motion": STYLE_DIR },
+    dedupe: ["gsap", "lenis", "three"],
+  },
   build: { target: "es2022", assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 },
-  server: { host: "0.0.0.0" },
+  server: { host: "0.0.0.0", fs: { allow: [searchForWorkspaceRoot(process.cwd()), STYLE_DIR] } },
 });

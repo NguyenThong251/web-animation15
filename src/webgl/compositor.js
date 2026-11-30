@@ -4,6 +4,7 @@
 // vertical push, rounded 4-point-star iris), the mouse ink trail and the intro reveal, and writes
 // the canvas. Everything is computed in the reference's top-left uv space ("TL", y down).
 import * as THREE from "three";
+import { PUSH_GLSL } from "@michelangelus-motion/shader/transitions.js";
 import { FULLSCREEN_VERT, MATH, HALFTONE, STAR } from "./glsl.js";
 import { HALFTONE as HT, PALETTE } from "./config.js";
 import { createSolidTexture, createDepthPlaceholder, DOT_PATTERN } from "./textures.js";
@@ -50,6 +51,7 @@ varying vec2 vUv;
 ${MATH}
 ${HALFTONE}
 ${STAR}
+${PUSH_GLSL}
 
 // sample a render target with a TL uv (WebGL render targets are bottom-left)
 vec4 texTL(sampler2D t, vec2 uv) { return texture2D(t, vec2(uv.x, 1.0 - uv.y)); }
@@ -169,14 +171,14 @@ void main() {
     ec = slot1(uv + vec2(0.0, uFooterOffset), Y, frag);
   } else if (uTransitionStyle == 0) {
     // horizontal parallax push: the edge sweeps right → left, contents travel at half speed
-    vec3 s = slot1(uv + vec2(v * 0.5, 0.0), Y, frag);
-    vec3 p = slot2(uv - vec2((1.0 - v) * 0.5, 0.0), Y, frag);
-    ec = mix(s, p, step(1.0 - uv.x, v));
+    vec3 s = slot1(mmPushOut(uv, vec2(1.0, 0.0), v), Y, frag);
+    vec3 p = slot2(mmPushIn(uv, vec2(1.0, 0.0), v), Y, frag);
+    ec = mix(s, p, mmPushMask(uv, vec2(1.0, 0.0), v));
   } else if (uTransitionStyle == 1) {
     // vertical parallax push: the new scene rises from the bottom
-    vec3 s = slot1(uv + vec2(0.0, v * 0.5), Y, frag);
-    vec3 p = slot2(uv - vec2(0.0, (1.0 - v) * 0.5), Y, frag);
-    ec = mix(s, p, step(1.0 - uv.y, v));
+    vec3 s = slot1(mmPushOut(uv, vec2(0.0, 1.0), v), Y, frag);
+    vec3 p = slot2(mmPushIn(uv, vec2(0.0, 1.0), v), Y, frag);
+    ec = mix(s, p, mmPushMask(uv, vec2(0.0, 1.0), v));
   } else {
     vec3 s = slot1(uv, Y, frag);
     vec3 p = slot2(uv, Y, frag);

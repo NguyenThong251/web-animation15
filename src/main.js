@@ -4,6 +4,7 @@
 // Modules are discovered by glob and loaded one by one, so a module that fails to load or
 // init only takes itself down: every src/core/*.js and src/sections/*.js exporting
 // `init(app)` is called once.
+import { trackPointer, trackResize } from "@michelangelus-motion/motion/app.js";
 import { app } from "./core/app.js";
 
 // every stylesheet in src/styles is applied in filename order (00-base.css first)
@@ -12,32 +13,6 @@ import.meta.glob("./styles/*.css", { eager: true });
 const coreModules = import.meta.glob(["./core/*.js", "!./core/app.js"]);
 const sectionModules = import.meta.glob("./sections/*.js");
 const webglEntry = import.meta.glob("./webgl/index.js");
-
-function trackPointer() {
-  const p = app.pointer;
-  const set = (x, y) => {
-    p.x = x;
-    p.y = y;
-    p.x01 = x / innerWidth;
-    p.y01 = 1 - y / innerHeight;
-    p.nx = p.x01 * 2 - 1;
-    p.ny = p.y01 * 2 - 1;
-    p.moved = true;
-  };
-  addEventListener("pointermove", (e) => set(e.clientX, e.clientY), { passive: true });
-  addEventListener("pointerdown", (e) => set(e.clientX, e.clientY), { passive: true });
-}
-
-function trackResize() {
-  let w = innerWidth;
-  let h = innerHeight;
-  addEventListener("resize", () => {
-    if (innerWidth === w && innerHeight === h) return;
-    w = innerWidth;
-    h = innerHeight;
-    app.emit("resize", { w, h });
-  });
-}
 
 async function initAll(mods, label) {
   const entries = Object.entries(mods).sort(([a], [b]) => a.localeCompare(b));
@@ -76,8 +51,8 @@ function bootWebGL() {
 
 history.scrollRestoration = "manual";
 scrollTo(0, 0);
-trackPointer();
-trackResize();
+trackPointer(app);
+trackResize(app);
 
 await initAll(coreModules, "core");
 bootWebGL();

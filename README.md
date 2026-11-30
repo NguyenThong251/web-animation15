@@ -28,6 +28,8 @@
 - Ảnh tư liệu: Wikimedia Commons, **CC0** và **phạm vi công cộng** — danh sách đầy đủ trong `src/data/credits.json` và hộp thoại "Nguồn ảnh & giấy phép" ở chân trang
 - Nội dung lịch sử được đối chiếu với nguồn (Văn Miếu – Quốc Tử Giám, hồ sơ UNESCO, bách khoa…) trước khi đưa lên
 
+Phần chuyển động chung (token, GSAP ScrollTrigger + Lenis, reveal chữ, section sticky, bảng cuộn → cảnh, chuyển cảnh đẩy) lấy từ style [`styles/michelangelus-motion/`](../../styles/michelangelus-motion/README.md), gắn qua alias `@michelangelus-motion` trong `vite.config.js`.
+
 Kiến trúc và phân chia module: [`docs/BRIEF.md`](docs/BRIEF.md).
 
 ## Chạy local
@@ -43,3 +45,11 @@ Thêm `?debug` vào URL để lộ `window.__app` (điều khiển Lenis khi tes
 ## Deploy
 
 GitHub Actions (`.github/workflows/deploy.yml`): `npm ci` → `npm run build` → đăng `dist/` lên GitHub Pages.
+
+Repo deploy [web-animation15](https://github.com/NguyenThong251/web-animation15) chỉ chứa site này, không có `../../styles`. Nội dung repo đó lấy từ bản xuất:
+
+```bash
+bash harness/export-site.sh khuevan   # → ~/.cache/web-service/export/khuevan
+```
+
+Bản xuất gồm `sites/khuevan/` (trừ `node_modules`, `dist`) cộng `vendor/michelangelus-motion/` chép từ `styles/michelangelus-motion/`. `vite.config.js` dùng `./vendor/michelangelus-motion` khi thư mục đó có, không thì `../../styles/michelangelus-motion`. Trong WEB_SERVICE `vendor/` nằm trong `.gitignore` và không được sửa tay; trong bản xuất dòng `vendor` bị bỏ khỏi `.gitignore` để repo deploy commit nó.
